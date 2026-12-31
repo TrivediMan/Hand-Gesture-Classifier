@@ -30,15 +30,9 @@ st.set_page_config(
 )
 
 BASE_DIR = Path(__file__).resolve().parent
-SEARCH_DIRS = [
-    BASE_DIR,
-    BASE_DIR / "Models",
-    BASE_DIR / "models",
-    BASE_DIR / "model",
-]
-
-MODEL_FILENAME = "keras_model.h5"
-LABELS_FILENAME = "labels.txt"
+MODEL_DIR = BASE_DIR / "Model"
+MODEL_PATH = MODEL_DIR / "keras_model.h5"
+LABELS_PATH = MODEL_DIR / "labels.txt"
 
 DEFAULT_LABELS = [
     "Thums_up",
@@ -70,18 +64,9 @@ def prettify_label(raw_label: str) -> tuple[str, str]:
     return raw_label.replace("_", " ").title(), "✋"
 
 
-def find_file(filename: str, dirs: list[Path]) -> Path | None:
-    """Return the first matching file path across candidate directories."""
-    for d in dirs:
-        candidate = d / filename
-        if candidate.is_file():
-            return candidate
-    return None
-
-
-def load_labels(labels_path: Path | None) -> tuple[list[str], bool]:
-    """Read labels.txt (stripping leading '0 ', '1 ' prefixes). Falls back to defaults."""
-    if labels_path is None:
+def load_labels(labels_path: Path) -> tuple[list[str], bool]:
+    """Read Model/labels.txt (stripping leading '0 ', '1 ' prefixes). Falls back to defaults."""
+    if not labels_path.is_file():
         return list(DEFAULT_LABELS), False
 
     labels: list[str] = []
@@ -288,8 +273,8 @@ st.caption(
     "using your Teachable Machine MobileNetV2 model — via live camera or image upload."
 )
 
-model_path = find_file(MODEL_FILENAME, SEARCH_DIRS)
-labels_path = find_file(LABELS_FILENAME, SEARCH_DIRS)
+model_path = MODEL_PATH if MODEL_PATH.is_file() else None
+labels_path = LABELS_PATH
 raw_labels, labels_from_file = load_labels(labels_path)
 
 with st.sidebar:
@@ -322,18 +307,18 @@ with st.sidebar:
     with st.container(border=True):
         st.markdown("**Detected files**")
         if model_path:
-            st.caption(f":material/check_circle: Model: `{model_path.name}`")
+            st.caption(":material/check_circle: Model: `Model/keras_model.h5`")
         else:
-            st.caption(f":material/error: Missing `{MODEL_FILENAME}`")
-        if labels_from_file and labels_path:
-            st.caption(f":material/check_circle: Labels: `{labels_path.name}`")
+            st.caption(":material/error: Missing `Model/keras_model.h5`")
+        if labels_from_file:
+            st.caption(":material/check_circle: Labels: `Model/labels.txt`")
         else:
             st.caption(":material/info: Using built-in 5 gesture labels")
 
 if model_path is None:
     st.error(
-        "Could not find `keras_model.h5`. Place it in the same folder as `app.py` "
-        "(or inside a `Models/` folder).",
+        "Could not find `Model/keras_model.h5`. Make sure the `Model` folder (capital `M`) "
+        "contains `keras_model.h5` and `labels.txt` right next to `app.py`.",
         icon=":material/error:",
     )
     st.stop()
