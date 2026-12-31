@@ -1,0 +1,5 @@
+0 Thums_up
+1 Thumps_down
+2 Open Palm
+3 Fist
+4 peace Sign

@@ -1,0 +1,8 @@
+tensorflow
+keras
+h5py
+numpy<2.6
+pandas
+altair
+pillow
+streamlit
